@@ -20,12 +20,17 @@
 
 ## Roadmap highlights
 
-- **Discover & Define:** Vague criteria like "loads fast" pass refinement and surface mid-sprint. Authors want their stories checked, not written for them.
-- **Decide:** A reviewer with human decisions beat a word list, which misses context, and a story generator, which removes the author's thinking.
-- **Develop:** A five-part rubric returns each finding with the exact phrase, a severity and a suggested rewrite; the author accepts or rejects each one and the score updates.
-- **Launch:** A four-sprint pilot on two scrum teams, gated on an accept rate above 50% and fewer mid-sprint clarifications.
-- **Measure:** Over 3 runs, v2 averaged 1.7 false alarms on well-written stories against 5.7 for v1, while still catching most planted flaws (evaluation).
-- **Iterate:** v1's nitpicking was the real product risk, so v2 defined severity by consequence; repeat runs showed the gain was real but smaller than the first run suggested.
+The project began in **Discover & Define**, with a familiar problem: vague criteria like "loads fast" pass refinement and only surface mid-sprint. Authors want their stories checked, not written for them.
+
+In the **Decide** phase, a reviewer with human decisions beat a word list, which misses context, and a story generator, which removes the author's thinking.
+
+During **Develop**, I built a five-part rubric that returns each finding with the exact phrase, a severity and a suggested rewrite, so the author can accept or reject each one and watch the score update.
+
+For **Launch**, the plan is a four-sprint pilot on two scrum teams, gated on an accept rate above 50% and fewer mid-sprint clarifications.
+
+When it came to **Measure**, v2 averaged 1.7 false alarms on well-written stories over three runs, against 5.7 for v1, while still catching most planted flaws (evaluation).
+
+Finally, in **Iterate**, v1's nitpicking proved to be the real product risk, so v2 defined severity by consequence. Repeat runs showed the gain was real but smaller than the first run suggested.
 
 ## Discover & Define
 
