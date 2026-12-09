@@ -20,7 +20,7 @@ LIVE_CAP = 5
 HERE = Path(__file__).parent
 SEV_ICON = {"high": "🔴", "medium": "🟠", "low": "🟢"}
 
-st.set_page_config(page_title="Acceptance Criteria Reviewer", layout="wide")
+st.set_page_config(page_title="Acceptance Criteria Reviewer", page_icon=str(Path(__file__).parent / "static" / "favicon.png"), layout="wide")
 
 
 @st.cache_data
