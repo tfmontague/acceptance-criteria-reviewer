@@ -104,8 +104,8 @@ Vague or untestable acceptance criteria get into sprints, and engineers find the
 | --- | --- | --- | --- |
 | North star | Stories sent back for clarification during the sprint | Not measured today | Down 40% in pilot |
 | Adoption | Share of refined stories reviewed first | 0% | 60% in pilot teams |
-| AI quality | Planted-flaw recall, held-out sets | v1: 10 of 10 (evaluation) | ≥ 85%; v2: 9 of 10 |
-| AI quality | High/medium false alarms on clean held-out stories | v1: 7 on 2 stories (evaluation) | ≤ 1 per story; v2: 3 on 2 stories |
+| AI quality | Planted-flaw recall, held-out sets | v1: 10 of 10 every run (evaluation, 3 runs) | ≥ 85%; v2: 9 to 10 of 10 |
+| AI quality | High/medium false alarms on clean held-out stories | v1: 6.7 per run on 2 stories (evaluation, 3 runs) | ≤ 1 per story; v2: 3.3 per run |
 | Guardrail | Share of suggestions accepted | n/a | Above 50%; lower means noise |
 
 ## 13. Experiment and rollout plan
@@ -150,9 +150,9 @@ Vague or untestable acceptance criteria get into sprints, and engineers find the
 | Version | Date | Change | Evidence | Result |
 | --- | --- | --- | --- | --- |
 | v1 | Dec 9, 2026 | First rubric prompt | 21 of 22 planted flaws, but 6 high/medium false alarms on 3 clean stories | High recall, too noisy |
-| v2 | Dec 9, 2026 | Severity definitions; flag missing edge cases only if they change what gets built; at most one low finding on a well-covered story | Original: 20 of 22, 1 false alarm. Held-out: 9 of 10, 3 false alarms (v1: 10 of 10, 7) | Adopted. Noise down, held-out still above target |
+| v2 | Dec 9, 2026 | Severity definitions; flag missing edge cases only if they change what gets built; at most one low finding on a well-covered story | First run: 20 of 22, 1 false alarm. 3 runs: false alarms 5.7 → 1.7 (original), 6.7 → 3.3 (held-out); recall about 1 flaw lower | Adopted. Noise down, held-out still above target |
 
-All results are evaluations on invented story sets, one run per version.
+All results are evaluations on invented story sets. Repeat runs (3 each) are in the Responsible AI Evaluation Kit; they replaced the single-run numbers in the summary metrics.
 
 ## 19. Appendix
 

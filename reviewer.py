@@ -133,20 +133,29 @@ def set_score(review: dict, accepted: set | None = None) -> int:
     return round(sum(scores) / len(scores)) if scores else 100
 
 
-def review(client, text: str, version: str = "v1", model: str = LIVE_MODEL) -> dict:
+def review(client, text: str, version: str = "v1", model: str = LIVE_MODEL, attempts: int = 3) -> dict:
+    """One call; retried if the tool output comes back malformed (seen in repeat runs, Dec 9)."""
     text = text[:MAX_INPUT_CHARS]
-    resp = client.messages.create(
-        model=model,
-        max_tokens=MAX_TOKENS[version],
-        system=PROMPTS[version],
-        tools=[TOOL],
-        tool_choice={"type": "tool", "name": "submit_review"},
-        messages=[{"role": "user", "content": f"Review these stories:\n\n{text}"}],
-    )
-    block = next(b for b in resp.content if b.type == "tool_use")
-    out = block.input
-    if isinstance(out.get("stories"), str):  # occasionally returned as a JSON string
-        out["stories"] = json.loads(out["stories"])
-    out["_usage"] = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
-                     "stop_reason": resp.stop_reason}
-    return out
+    for attempt in range(attempts):
+        resp = client.messages.create(
+            model=model,
+            max_tokens=MAX_TOKENS[version],
+            system=PROMPTS[version],
+            tools=[TOOL],
+            tool_choice={"type": "tool", "name": "submit_review"},
+            messages=[{"role": "user", "content": f"Review these stories:\n\n{text}"}],
+        )
+        out = next(b for b in resp.content if b.type == "tool_use").input
+        try:
+            if isinstance(out.get("stories"), str):  # occasionally returned as a JSON string
+                out["stories"] = json.loads(out["stories"])
+            if not isinstance(out.get("stories"), list) or not all(
+                    isinstance(x, dict) and "story_id" in x and isinstance(x.get("findings"), list) for x in out["stories"]):
+                raise ValueError("stories missing or malformed")
+        except (ValueError, json.JSONDecodeError):
+            if attempt == attempts - 1:
+                raise
+            continue
+        out["_usage"] = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
+                         "stop_reason": resp.stop_reason, "attempts": attempt + 1}
+        return out

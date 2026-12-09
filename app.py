@@ -189,6 +189,7 @@ if p.exists():
                    "False alarms on clean stories": f"{r['false_alarms']} (on {r['clean_stories']} stories)"}
                   for r in ev["runs"]])
         st.caption("A false alarm is a high or medium finding on a story with no planted flaws. "
-                   "v2 traded one missed flaw for far fewer false alarms; held-out sets were written before tuning.")
+                   "First run per version shown. Over 3 runs each, v2 averaged 1.7 false alarms on the original sets (v1: 5.7) "
+                   "and 3.3 on the held-out sets (v1: 6.7), for about one more missed flaw.")
 st.divider()
 st.caption(DISCLAIMER + " Built by Topaz Montague · [Portfolio](https://portfolio.lean6.org)")

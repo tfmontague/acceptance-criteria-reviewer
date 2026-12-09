@@ -16,7 +16,7 @@
 
 - **Problem:** criteria like "the dashboard loads fast" pass refinement because everyone reads their own meaning into them, and engineers find the gap mid-sprint.
 - **Solution:** a reviewer, not a generator. It checks human-written stories against a five-part rubric, quotes the phrase at fault and suggests a rewrite; the author accepts or rejects each one.
-- **Result (evaluation on invented story sets):** v1 caught 21 of 22 planted flaws but raised 6 false alarms on 3 well-written stories. v2 cut false alarms to 1 (3 on the held-out sets, from 7) for one more missed flaw.
+- **Result (evaluation on invented story sets, 3 runs each):** v1 caught nearly every planted flaw but averaged about 6 false alarms on well-written stories. v2 cut false alarms by about two thirds (held-out: 6.7 → 3.3 per run) for about one more missed flaw.
 
 ## Discover & Define
 
@@ -103,12 +103,24 @@ flowchart LR
 - **Synthetic data:** 18 invented stories with 32 planted flaws and 5 clean stories. The two held-out sets were written before the first prompt ran. Project 2 taught me that writing them after tuning hides overfitting.
 - **Scoring without a judge model:** a planted vague or untestable phrase counts as found when a finding quotes at least half its words; story-level flaws count when the category matches. This makes evaluation repeatable and cheap: about $0.04 per full run (estimate).
 
-| Run (evaluation results) | Planted flaws found | False alarms on clean stories |
+| First run (evaluation results) | Planted flaws found | False alarms on clean stories |
 | --- | --- | --- |
 | v1, original 3 sets | 21 of 22 | 6 (3 stories) |
 | v2, original 3 sets | 20 of 22 | 1 (3 stories) |
 | v1, 2 held-out sets | 10 of 10 | 7 (2 stories) |
 | v2, 2 held-out sets | 9 of 10 | 3 (2 stories) |
+
+
+**Repeat runs (3 each, from the Responsible AI Evaluation Kit).** The first-run numbers above turned out to be at the lucky end for v2, so these are the numbers to quote:
+
+| Prompt (3 runs each) | Planted flaws found | False alarms on clean stories |
+| --- | --- | --- |
+| v1, original 3 sets | 19 to 20 of 22 | 4 to 7 (average 5.7) |
+| v2, original 3 sets | 17 to 21 of 22 | 1 to 3 (average 1.7) |
+| v1, 2 held-out sets | 10 of 10 every run | 5 to 9 (average 6.7) |
+| v2, 2 held-out sets | 9 to 10 of 10 | 3 to 4 (average 3.3) |
+
+v2 cuts false alarms by about two thirds in every comparison, at a cost of about one missed flaw per run.
 
 ## Launch
 
@@ -124,7 +136,7 @@ flowchart LR
 | --- | --- | --- |
 | North star | Stories sent back for clarification mid-sprint | Down 40% in pilot |
 | Adoption | Share of refined stories reviewed first | 60% |
-| AI quality | Held-out recall / false alarms per clean story | ≥ 85% / ≤ 1 (v2: 90%, 1.5; evaluation) |
+| AI quality | Held-out recall / false alarms per clean story | ≥ 85% / ≤ 1 (v2: 93% average, 1.7 per clean story; evaluation, 3 runs) |
 | Guardrail | Share of suggestions accepted | Above 50% |
 
 **Experiment:** two pilot teams compared with two teams working as today, over four sprints. No real-world results yet; all numbers are evaluations on invented stories.
@@ -142,23 +154,23 @@ Model card: see the Responsible AI Evaluation Kit.
 | Version | What changed | Why (evidence) | Result |
 | --- | --- | --- | --- |
 | v1 | Rubric prompt | Baseline | 21 of 22 found; 6 false alarms on clean stories ("lowercase replies aren't covered") |
-| v2 | Severity defined by consequence; flag an edge case only if it changes what gets built; at most one low finding on a well-covered story | v1's noise | 20 of 22, 1 false alarm; held-out 9 of 10, 3 false alarms (v1: 7) |
+| v2 | Severity defined by consequence; flag an edge case only if it changes what gets built; at most one low finding on a well-covered story | v1's noise | First run: 20 of 22, 1 false alarm. Over 3 runs: false alarms 5.7 → 1.7 (original), 6.7 → 3.3 (held-out) |
 
 **Human spot check:** of v2's 3 held-out false alarms, one (no criterion for accepting a parking-space offer) is a real gap I missed when writing the answer key. I kept the key unchanged so the versions stay comparable.
 
-**Next cycle:** v2 is still above the false-alarm target on held-out sets (1.5 per clean story vs. ≤ 1). Next I'll test a two-pass review that drops findings below a confidence threshold, and check that accepted rewrites actually pass a second review.
+**Next cycle:** v2 is still above the false-alarm target on held-out sets (1.7 per clean story vs. ≤ 1, averaged over 3 runs). Next I'll test a two-pass review that drops findings below a confidence threshold, and check that accepted rewrites actually pass a second review.
 
 ## Retrospective
 
 **What worked:** writing held-out sets first, and scoring with rules instead of a judge, which made each iteration take minutes.
 
-**What I'd change:** run each version several times; one run per version can't separate real change from run-to-run variation.
+**What I'd change:** run each version several times from the start. My first single run made v2 look better than it is (1 false alarm; the 3-run average is 1.7), and the repeat runs also exposed an intermittent malformed-output bug that now has a retry.
 
 **Next iterations:** a confidence threshold; re-reviewing accepted rewrites; team-specific rubric items.
 
 ## How I used AI to build this
 
 - **Stages:** Claude drafted the rubric, schema, story sets and scoring script; I chose the flaws, the positioning and the precision rule.
-- **A prompt line that changed the results:** "Before you flag a missing edge case, check whether the criteria already cover the main error and boundary cases. If they do, the story is well written." This took false alarms from 6 to 1 on the original sets.
+- **A prompt line that changed the results:** "Before you flag a missing edge case, check whether the criteria already cover the main error and boundary cases. If they do, the story is well written." This took false alarms from about 6 to about 2 per run on the original sets.
 - **Where I overrode AI:** the first idea was a story generator. I reframed it as a reviewer, which also changed the success metric from output volume to precision.
 - **Time:** about 3 hours (estimate), versus an estimated 2 days without AI.

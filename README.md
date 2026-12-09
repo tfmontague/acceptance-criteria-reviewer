@@ -32,14 +32,23 @@ Each finding has a severity, the exact phrase at fault and a suggested rewrite. 
 
 ## Results (evaluation on invented story sets)
 
-| Run | Planted flaws found | False alarms on clean stories |
+| First run | Planted flaws found | False alarms on clean stories |
 | --- | --- | --- |
 | v1, original 3 sets | 21 of 22 | 6 (3 stories) |
 | v2, original 3 sets | 20 of 22 | 1 (3 stories) |
 | v1, 2 held-out sets | 10 of 10 | 7 (2 stories) |
 | v2, 2 held-out sets | 9 of 10 | 3 (2 stories) |
 
-A false alarm is a high- or medium-severity finding on a story with no planted flaws. Single run per version.
+A false alarm is a high- or medium-severity finding on a story with no planted flaws. First run per version above; repeat runs below (3 each, from the [Responsible AI Evaluation Kit](https://github.com/tfmontague/responsible-ai-kit)):
+
+| Prompt (3 runs each) | Planted flaws found | False alarms on clean stories |
+| --- | --- | --- |
+| v1, original 3 sets | 19 to 20 of 22 | 4 to 7 (average 5.7) |
+| v2, original 3 sets | 17 to 21 of 22 | 1 to 3 (average 1.7) |
+| v1, 2 held-out sets | 10 of 10 every run | 5 to 9 (average 6.7) |
+| v2, 2 held-out sets | 9 to 10 of 10 | 3 to 4 (average 3.3) |
+
+v2 cuts false alarms by about two thirds in every comparison, at a cost of about one missed flaw per run.
 
 ## Run it
 
