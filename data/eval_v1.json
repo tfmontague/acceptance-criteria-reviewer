@@ -1,0 +1,692 @@
+{
+ "version": "v1",
+ "holdout": false,
+ "totals": {
+  "planted": 22,
+  "found": 21,
+  "false_alarms": 6,
+  "clean": 3,
+  "extra": 15,
+  "by_cat": {
+   "ambiguous_term": [
+    7,
+    7
+   ],
+   "missing_edge_case": [
+    5,
+    5
+   ],
+   "not_gwt": [
+    2,
+    3
+   ],
+   "untestable": [
+    5,
+    5
+   ],
+   "invest": [
+    2,
+    2
+   ]
+  },
+  "recall": 0.955
+ },
+ "runs": [
+  {
+   "set": "Clinic appointment reminders",
+   "review": {
+    "stories": [
+     {
+      "story_id": "R-1",
+      "title": "Send reminder texts",
+      "findings": [
+       {
+        "category": "ambiguous_term",
+        "severity": "medium",
+        "phrase": "Patients receive a text reminder in a timely manner before the appointment.",
+        "issue": "\"In a timely manner\" is not measurable; a tester cannot tell whether a reminder arrived at the right time.",
+        "suggested_rewrite": "Given a patient has an appointment on a future date, when 24 hours before the appointment start time arrives, then the patient receives one reminder text."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "high",
+        "phrase": "The text includes the date, time and clinic address.",
+        "issue": "The criterion does not say what happens when the appointment is less than the reminder lead time away or when the clinic has no address on file.",
+        "suggested_rewrite": "Given an appointment is booked less than 24 hours ahead, when the booking is confirmed, then a reminder is sent immediately; given the clinic has no address on file, then the reminder is not sent and the failure is logged."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given a patient has opted out of texts, when reminders are sent, then no text is sent to that patient.",
+        "issue": "Opt-out is covered, but there is no criterion for a patient without a valid mobile number or for a failed delivery.",
+        "suggested_rewrite": "Given a patient has no valid mobile number on file, when reminders run, then no text is attempted and the appointment is flagged for manual reminder."
+       },
+       {
+        "category": "untestable",
+        "severity": "medium",
+        "phrase": "The text includes the date, time and clinic address.",
+        "issue": "The criterion does not specify the exact content format or time zone, so pass/fail is open to interpretation.",
+        "suggested_rewrite": "Given a reminder is sent for an appointment, then the text body contains the appointment date and time in the clinic's local time zone and the clinic's full street address."
+       }
+      ]
+     },
+     {
+      "story_id": "R-2",
+      "title": "Confirm or cancel by reply",
+      "findings": [
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given I received a reminder, when I reply C, then my appointment is marked confirmed.",
+        "issue": "Does not cover lowercase replies, replies with extra whitespace, or a reply received after the appointment has already passed or been cancelled.",
+        "suggested_rewrite": "Given I received a reminder for an upcoming appointment, when I reply \"c\" or \" C \", then my appointment is marked confirmed; given my appointment is already cancelled, when I reply C, then I get a text saying no active appointment was found."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given I received a reminder, when I reply X, then my appointment is cancelled and the slot is released.",
+        "issue": "Does not cover a reply from a number that has no matching appointment, or a second X reply for an already-cancelled appointment.",
+        "suggested_rewrite": "Given my number matches no upcoming appointment, when I reply X, then I get a text saying no appointment was found and no slot is changed."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given my appointment is less than 2 hours away, when I reply X, then I get a text asking me to call the clinic and my appointment is unchanged.",
+        "issue": "Does not say whether the 2-hour rule also applies to C replies or to the boundary case of exactly 2 hours.",
+        "suggested_rewrite": "Given my appointment starts in exactly 2 hours or less, when I reply X, then I get a text asking me to call the clinic and the appointment remains active; given it starts in more than 2 hours, when I reply X, then the appointment is cancelled."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "low",
+        "phrase": "I get a text listing the valid replies",
+        "issue": "Does not specify what the listing contains, so a tester cannot verify the text content.",
+        "suggested_rewrite": "Given I reply with anything other than C or X, when the reply is received, then I get a text stating \"Reply C to confirm or X to cancel\" and my appointment is unchanged."
+       }
+      ]
+     },
+     {
+      "story_id": "R-3",
+      "title": "Reminder dashboard",
+      "findings": [
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "The dashboard is easy to read.",
+        "issue": "\"Easy to read\" is subjective and cannot be verified by a tester.",
+        "suggested_rewrite": "Given I am a clinic manager, when I open the reminders dashboard, then it displays reminder counts, confirmations, cancellations and no-show rate for a selected date range, each labelled with its definition."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "The dashboard loads fast.",
+        "issue": "\"Fast\" has no measurable threshold.",
+        "suggested_rewrite": "Given a clinic has up to 12 months of reminder data, when I open the dashboard, then the page fully renders within 3 seconds at the 95th percentile."
+       },
+       {
+        "category": "untestable",
+        "severity": "medium",
+        "phrase": "The dashboard shows the no-show rate.",
+        "issue": "The criterion does not define how the no-show rate is calculated or over what period.",
+        "suggested_rewrite": "Given appointments exist in the selected date range, when I view the dashboard, then the no-show rate equals no-show appointments divided by total completed-or-no-show appointments for that range, shown as a percentage to one decimal place."
+       },
+       {
+        "category": "invest",
+        "severity": "medium",
+        "phrase": "As a clinic manager, I want a reminders dashboard so that I can see how reminders are performing.",
+        "issue": "The story bundles several metrics and performance requirements and has no defined scope for one sprint.",
+        "suggested_rewrite": "Split into: (a) show reminder send and confirmation counts for a date range; (b) show no-show rate; (c) dashboard load-time requirement."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "low",
+        "phrase": "The dashboard shows the no-show rate.",
+        "issue": "Does not cover the empty case where no reminders have been sent in the selected range.",
+        "suggested_rewrite": "Given no reminders were sent in the selected date range, when I view the dashboard, then the no-show rate shows \"No data\" rather than 0%."
+       }
+      ]
+     },
+     {
+      "story_id": "R-4",
+      "title": "Reminder settings and templates",
+      "findings": [
+       {
+        "category": "invest",
+        "severity": "high",
+        "phrase": "As an administrator, I want to manage all reminder settings, message templates, languages, sending schedules and opt-out rules so that the system works for every clinic.",
+        "issue": "The story covers many independent capabilities and is too large for one sprint.",
+        "suggested_rewrite": "Split into separate stories for: message templates (English and Spanish), sending schedule settings, and opt-out rule management, each with its own acceptance criteria."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "Admins can edit every setting.",
+        "issue": "\"Every setting\" is undefined, so a tester cannot know which settings are in scope.",
+        "suggested_rewrite": "Given I am an administrator, when I change the reminder lead time, then the new value applies to reminders scheduled after the change and the change is recorded in the audit log."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "medium",
+        "phrase": "The system handles opt-outs appropriately.",
+        "issue": "\"Appropriately\" is not verifiable.",
+        "suggested_rewrite": "Given a patient replies STOP, when the reply is received, then the patient is marked opted out and receives no further reminders until they reply START."
+       },
+       {
+        "category": "untestable",
+        "severity": "medium",
+        "phrase": "Templates support English and Spanish.",
+        "issue": "Does not state what observable behaviour proves support, such as which language is used for which patient or what happens if a translation is missing.",
+        "suggested_rewrite": "Given a patient's preferred language is Spanish and a Spanish template exists, when a reminder is sent, then the text uses the Spanish template; given no Spanish template exists, then the English template is used."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Admins can edit every setting.",
+        "issue": "No permission boundary is stated, such as whether non-admin users are blocked or whether invalid values are rejected.",
+        "suggested_rewrite": "Given I am a front desk user, when I try to open reminder settings, then access is denied; given I enter a lead time of 0 or a negative value, then the change is rejected with an error message."
+       }
+      ]
+     }
+    ],
+    "_usage": {
+     "input_tokens": 1685,
+     "output_tokens": 2802,
+     "stop_reason": "tool_use"
+    }
+   },
+   "detail": [
+    {
+     "story": "R-1",
+     "planted": [
+      {
+       "category": "ambiguous_term",
+       "phrase": "in a timely manner",
+       "found": true
+      },
+      {
+       "category": "missing_edge_case",
+       "phrase": "appointment booked after the reminder window (e.g. same day)",
+       "found": true
+      }
+     ],
+     "extra_findings": 2
+    },
+    {
+     "story": "R-2",
+     "clean": true,
+     "false_alarms": [
+      {
+       "category": "missing_edge_case",
+       "severity": "medium",
+       "phrase": "Given I received a reminder, when I reply C, then my appointment is marked confirmed.",
+       "issue": "Does not cover lowercase replies, replies with extra whitespace, or a reply received after the appointment has already passed or been cancelled.",
+       "suggested_rewrite": "Given I received a reminder for an upcoming appointment, when I reply \"c\" or \" C \", then my appointment is marked confirmed; given my appointment is already cancelled, when I reply C, then I get a text saying no active appointment was found."
+      },
+      {
+       "category": "missing_edge_case",
+       "severity": "medium",
+       "phrase": "Given I received a reminder, when I reply X, then my appointment is cancelled and the slot is released.",
+       "issue": "Does not cover a reply from a number that has no matching appointment, or a second X reply for an already-cancelled appointment.",
+       "suggested_rewrite": "Given my number matches no upcoming appointment, when I reply X, then I get a text saying no appointment was found and no slot is changed."
+      },
+      {
+       "category": "missing_edge_case",
+       "severity": "medium",
+       "phrase": "Given my appointment is less than 2 hours away, when I reply X, then I get a text asking me to call the clinic and my appointment is unchanged.",
+       "issue": "Does not say whether the 2-hour rule also applies to C replies or to the boundary case of exactly 2 hours.",
+       "suggested_rewrite": "Given my appointment starts in exactly 2 hours or less, when I reply X, then I get a text asking me to call the clinic and the appointment remains active; given it starts in more than 2 hours, when I reply X, then the appointment is cancelled."
+      }
+     ],
+     "low_findings": 1
+    },
+    {
+     "story": "R-3",
+     "planted": [
+      {
+       "category": "ambiguous_term",
+       "phrase": "easy to read",
+       "found": true
+      },
+      {
+       "category": "ambiguous_term",
+       "phrase": "loads fast",
+       "found": true
+      },
+      {
+       "category": "not_gwt",
+       "phrase": "",
+       "found": false
+      }
+     ],
+     "extra_findings": 3
+    },
+    {
+     "story": "R-4",
+     "planted": [
+      {
+       "category": "ambiguous_term",
+       "phrase": "appropriately",
+       "found": true
+      },
+      {
+       "category": "untestable",
+       "phrase": "Admins can edit every setting.",
+       "found": true
+      },
+      {
+       "category": "invest",
+       "phrase": "manage all reminder settings, message templates, languages, sending schedules and opt-out rules",
+       "found": true
+      }
+     ],
+     "extra_findings": 2
+    }
+   ]
+  },
+  {
+   "set": "Expense approval workflow",
+   "review": {
+    "stories": [
+     {
+      "story_id": "E-1",
+      "title": "Submit an expense",
+      "findings": [
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given I leave the amount, date or category empty, when I submit, then the form shows which fields are missing and nothing is submitted.",
+        "issue": "The criteria cover a valid submission and missing fields, but not invalid amounts (zero, negative, non-numeric) or a submission with no receipt photo, even though one is part of the story.",
+        "suggested_rewrite": "Given I enter a zero, negative or non-numeric amount, when I submit, then the form shows an amount validation error and nothing is submitted. Given I submit without a receipt photo, when I submit, then the form shows that a receipt is required and nothing is submitted."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "low",
+        "phrase": "Given the receipt photo is larger than 10 MB or not a JPG, PNG or PDF, when I attach it, then I see the size and type limits and the file is not attached.",
+        "issue": "Does not state what happens to a previously attached valid file, or the boundary at exactly 10 MB.",
+        "suggested_rewrite": "Given a receipt photo of exactly 10 MB in JPG, PNG or PDF format, when I attach it, then it is accepted. Given a receipt larger than 10 MB, when I attach it, then the error message states the 10 MB limit and the file is not attached."
+       }
+      ]
+     },
+     {
+      "story_id": "E-2",
+      "title": "Manager approval",
+      "findings": [
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given an expense is submitted by my direct report, when I reject it, then its status becomes Rejected.",
+        "issue": "Rejection does not require a reason and does not say whether the employee is notified, unlike approval.",
+        "suggested_rewrite": "Given an expense is submitted by my direct report, when I reject it without entering a reason, then the rejection is blocked and I am asked for a reason. Given I reject it with a reason, then its status becomes Rejected and the employee is notified with that reason."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given an expense is submitted by my direct report, when I approve it, then its status becomes Approved and the employee is notified.",
+        "issue": "Does not cover a manager acting on an expense outside their team or an expense from someone who is not a direct report.",
+        "suggested_rewrite": "Given an expense is submitted by someone who is not my direct report, when I view it, then I cannot approve or reject it and receive a permission message."
+       }
+      ]
+     },
+     {
+      "story_id": "E-3",
+      "title": "Policy limits",
+      "findings": [
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "Large expenses are flagged.",
+        "issue": "\"Large\" is undefined; no threshold, currency or policy source is given, so a tester cannot verify it.",
+        "suggested_rewrite": "Given an expense amount is greater than the category limit defined in the expense policy (e.g. $100 for Meals), when it is submitted, then it is flagged for finance review and the flag is shown on the expense."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "Flagged expenses are reviewed quickly by finance.",
+        "issue": "\"Quickly\" is not measurable and the criterion describes an action by finance rather than observable system behaviour.",
+        "suggested_rewrite": "Given an expense is flagged, when 2 business days pass without a finance review, then finance receives a reminder notification and the expense is listed in the finance review queue."
+       },
+       {
+        "category": "not_gwt",
+        "severity": "medium",
+        "phrase": "Large expenses are flagged.",
+        "issue": "Criteria are not written in Given/When/Then format.",
+        "suggested_rewrite": "Given an expense exceeds its policy limit, when it is submitted, then it is flagged for finance review."
+       },
+       {
+        "category": "invest",
+        "severity": "medium",
+        "phrase": "As a finance analyst, I want expenses over policy to be flagged so that I can review them.",
+        "issue": "The story has no defined policy limits and no finance review workflow, so it depends on policy definition work that is not captured here.",
+        "suggested_rewrite": "Add a dependency on a story that defines policy limits per category, or include the limit values in this story's scope."
+       }
+      ]
+     },
+     {
+      "story_id": "E-4",
+      "title": "Reimbursement",
+      "findings": [
+       {
+        "category": "untestable",
+        "severity": "high",
+        "phrase": "The payment should be correct.",
+        "issue": "\"Correct\" has no observable pass/fail condition and does not state what amount or currency should be paid.",
+        "suggested_rewrite": "Given an approved expense of $X, when payroll runs, then my next paycheck includes exactly $X as a separate reimbursement line item."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given an expense is approved before the payroll cutoff, when payroll runs, then the amount is included in my next paycheck.",
+        "issue": "Does not cover expenses approved after the cutoff, rejected expenses, or expenses that are later reversed before payroll runs.",
+        "suggested_rewrite": "Given an expense is approved after the payroll cutoff, when payroll runs, then the amount is included in the following paycheck. Given an expense is rejected or withdrawn before payroll runs, then no amount is paid for it."
+       },
+       {
+        "category": "not_gwt",
+        "severity": "medium",
+        "phrase": "The payment should be correct.",
+        "issue": "Criterion is not written in Given/When/Then format.",
+        "suggested_rewrite": "Given an approved expense of $X, when payroll runs, then my next paycheck includes $X as a reimbursement line item."
+       }
+      ]
+     }
+    ],
+    "_usage": {
+     "input_tokens": 1626,
+     "output_tokens": 1868,
+     "stop_reason": "tool_use"
+    }
+   },
+   "detail": [
+    {
+     "story": "E-1",
+     "clean": true,
+     "false_alarms": [
+      {
+       "category": "missing_edge_case",
+       "severity": "medium",
+       "phrase": "Given I leave the amount, date or category empty, when I submit, then the form shows which fields are missing and nothing is submitted.",
+       "issue": "The criteria cover a valid submission and missing fields, but not invalid amounts (zero, negative, non-numeric) or a submission with no receipt photo, even though one is part of the story.",
+       "suggested_rewrite": "Given I enter a zero, negative or non-numeric amount, when I submit, then the form shows an amount validation error and nothing is submitted. Given I submit without a receipt photo, when I submit, then the form shows that a receipt is required and nothing is submitted."
+      }
+     ],
+     "low_findings": 1
+    },
+    {
+     "story": "E-2",
+     "planted": [
+      {
+       "category": "missing_edge_case",
+       "phrase": "rejection reason not required / not shown to the employee",
+       "found": true
+      },
+      {
+       "category": "missing_edge_case",
+       "phrase": "manager is absent or is the submitter (no approver available)",
+       "found": true
+      }
+     ],
+     "extra_findings": 0
+    },
+    {
+     "story": "E-3",
+     "planted": [
+      {
+       "category": "ambiguous_term",
+       "phrase": "Large expenses",
+       "found": true
+      },
+      {
+       "category": "untestable",
+       "phrase": "reviewed quickly by finance",
+       "found": true
+      },
+      {
+       "category": "not_gwt",
+       "phrase": "",
+       "found": true
+      }
+     ],
+     "extra_findings": 1
+    },
+    {
+     "story": "E-4",
+     "planted": [
+      {
+       "category": "untestable",
+       "phrase": "The payment should be correct.",
+       "found": true
+      },
+      {
+       "category": "missing_edge_case",
+       "phrase": "approved after the payroll cutoff",
+       "found": true
+      }
+     ],
+     "extra_findings": 1
+    }
+   ]
+  },
+  {
+   "set": "Library hold system",
+   "review": {
+    "stories": [
+     {
+      "story_id": "L-1",
+      "title": "Place a hold",
+      "findings": [
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given a book is checked out, when I place a hold, then I see my place in the queue.",
+        "issue": "Only the happy path is covered; no criterion covers placing a hold on a book that is not checked out, or a book that is already available, or a book that does not exist.",
+        "suggested_rewrite": "Given a book is available on the shelf, when I try to place a hold, then I am told to check it out directly and no hold is created."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given I have reached the limit of 10 active holds, when I try to place a hold, then I see the limit and no hold is created.",
+        "issue": "Does not say what the member sees beyond 'the limit', and does not cover what happens when a hold is cancelled or fulfilled to free a slot.",
+        "suggested_rewrite": "Given I have 10 active holds, when I try to place an 11th hold, then I see the message 'You have reached the limit of 10 active holds' and no hold is created; Given I have 9 active holds, when I place a hold, then it is created and my count becomes 10."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "low",
+        "phrase": "Given I already have a hold on this book, when I try to place another, then I see a message and no second hold is created.",
+        "issue": "The message content is not specified, so a tester cannot verify the pass condition.",
+        "suggested_rewrite": "Given I already have an active hold on this book, when I try to place another hold on it, then I see the message 'You already have a hold on this book' and no second hold is created."
+       }
+      ]
+     },
+     {
+      "story_id": "L-2",
+      "title": "Pickup notification",
+      "findings": [
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "The notification is user-friendly.",
+        "issue": "'User-friendly' cannot be verified by a tester and gives no pass/fail condition.",
+        "suggested_rewrite": "Given my hold is ready for pickup, when the book arrives at my pickup branch, then I receive an email and an in-app message within 15 minutes that show the book title, the pickup branch name, and the date until which it will be held."
+       },
+       {
+        "category": "not_gwt",
+        "severity": "medium",
+        "phrase": "The notification is user-friendly.",
+        "issue": "This criterion is a statement, not written as Given/When/Then.",
+        "suggested_rewrite": "Given my hold is ready for pickup, when the notification is sent, then it displays the book title, pickup branch, and hold-expiry date."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given my hold is ready, when the book arrives at my pickup branch, then I get a notification.",
+        "issue": "No timing, channel, or failure case is specified (e.g., notification fails, member has opted out, hold expires unclaimed).",
+        "suggested_rewrite": "Given my hold is ready and I have opted in to email alerts, when the book arrives at my pickup branch, then I receive an email within 15 minutes; Given I have opted out of email alerts, when the book arrives, then no email is sent and the hold still shows as ready in my account."
+       }
+      ]
+     },
+     {
+      "story_id": "L-3",
+      "title": "Hold queue rules",
+      "findings": [
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "The queue is fair.",
+        "issue": "'Fair' is subjective and cannot be tested; the story also gives no rule defining fairness.",
+        "suggested_rewrite": "Given holds are placed on the same title, when a copy is returned, then the hold with the earliest placement timestamp is offered the copy first."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "Members with accessibility needs get appropriate priority.",
+        "issue": "'Appropriate priority' is undefined and untestable, and it is unclear whether this is a policy decision or a system behavior.",
+        "suggested_rewrite": "Given a member has an accessibility flag on their account, when a hold they placed is ready, then it is offered before non-flagged holds placed earlier on the same title, as defined by the library's priority policy [policy to be confirmed by the product owner]."
+       },
+       {
+        "category": "untestable",
+        "severity": "high",
+        "phrase": "The queue is fair.",
+        "issue": "No observable pass/fail outcome is stated for the queue behavior.",
+        "suggested_rewrite": "Given three holds are placed on one title in order A, B, C, when one copy is returned, then A is offered the copy, and B and C keep their positions 1 and 2."
+       },
+       {
+        "category": "invest",
+        "severity": "medium",
+        "phrase": "As a branch librarian, I want the hold queue to be fair so that members trust the system.",
+        "issue": "The user value is vague and the story is not a clear, testable unit of work; it also has no defined scope for what 'fair' includes.",
+        "suggested_rewrite": "Split into: (a) first-in-first-out hold ordering per title, and (b) a defined priority rule for accessibility-flagged members once the policy is approved."
+       },
+       {
+        "category": "not_gwt",
+        "severity": "medium",
+        "phrase": "The queue is fair.",
+        "issue": "Criteria are not written in Given/When/Then form.",
+        "suggested_rewrite": "Given three holds on one title were placed in order A, B, C, when a copy is returned, then A is notified first."
+       }
+      ]
+     },
+     {
+      "story_id": "L-4",
+      "title": "Everything holds",
+      "findings": [
+       {
+        "category": "invest",
+        "severity": "high",
+        "phrase": "As a member, I want to manage my holds, suspend them while I'm on vacation, change pickup branches, get reading suggestions and pay fines so that the library is convenient.",
+        "issue": "This bundles at least five separate features (suspend holds, change pickup branch, reading suggestions, fine payment, account page) and cannot be delivered in one sprint.",
+        "suggested_rewrite": "Split into separate stories: L-4a suspend a hold, L-4b change pickup branch, L-4c view reading suggestions, L-4d pay fines; each with its own acceptance criteria."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "medium",
+        "phrase": "so that the library is convenient",
+        "issue": "'Convenient' is vague and does not describe a specific user benefit.",
+        "suggested_rewrite": "Replace the benefit clause with a specific outcome, e.g., 'so that I do not lose my place in the queue while I am away.'"
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given I have an active hold, when I suspend it, then my place in the queue is kept until the suspension ends.",
+        "issue": "Does not say how long a suspension can last, when it ends, or what happens to the hold if the suspension is never lifted.",
+        "suggested_rewrite": "Given I have an active hold, when I suspend it for up to 90 days, then my queue position is kept and the hold is not offered to others until I resume it or the suspension period ends; Given a suspension has ended, when I do not resume, then the hold is cancelled after 7 days."
+       },
+       {
+        "category": "untestable",
+        "severity": "medium",
+        "phrase": "I can do all of these things from my account page.",
+        "issue": "'All of these things' is vague and the criterion does not list which actions must be available or how a tester verifies each one.",
+        "suggested_rewrite": "Given I am signed in, when I open my account page, then I see links to 'Manage holds', 'Suspend hold', 'Change pickup branch', 'Reading suggestions', and 'Pay fines'."
+       },
+       {
+        "category": "not_gwt",
+        "severity": "medium",
+        "phrase": "I can do all of these things from my account page.",
+        "issue": "Criterion is a statement, not written as Given/When/Then.",
+        "suggested_rewrite": "Given I am signed in, when I open my account page, then I can access manage holds, suspend holds, change pickup branch, reading suggestions, and pay fines from it."
+       }
+      ]
+     }
+    ],
+    "_usage": {
+     "input_tokens": 1569,
+     "output_tokens": 2579,
+     "stop_reason": "tool_use"
+    }
+   },
+   "detail": [
+    {
+     "story": "L-1",
+     "clean": true,
+     "false_alarms": [
+      {
+       "category": "missing_edge_case",
+       "severity": "medium",
+       "phrase": "Given a book is checked out, when I place a hold, then I see my place in the queue.",
+       "issue": "Only the happy path is covered; no criterion covers placing a hold on a book that is not checked out, or a book that is already available, or a book that does not exist.",
+       "suggested_rewrite": "Given a book is available on the shelf, when I try to place a hold, then I am told to check it out directly and no hold is created."
+      },
+      {
+       "category": "missing_edge_case",
+       "severity": "medium",
+       "phrase": "Given I have reached the limit of 10 active holds, when I try to place a hold, then I see the limit and no hold is created.",
+       "issue": "Does not say what the member sees beyond 'the limit', and does not cover what happens when a hold is cancelled or fulfilled to free a slot.",
+       "suggested_rewrite": "Given I have 10 active holds, when I try to place an 11th hold, then I see the message 'You have reached the limit of 10 active holds' and no hold is created; Given I have 9 active holds, when I place a hold, then it is created and my count becomes 10."
+      }
+     ],
+     "low_findings": 1
+    },
+    {
+     "story": "L-2",
+     "planted": [
+      {
+       "category": "ambiguous_term",
+       "phrase": "user-friendly",
+       "found": true
+      },
+      {
+       "category": "missing_edge_case",
+       "phrase": "hold not picked up before it expires",
+       "found": true
+      }
+     ],
+     "extra_findings": 1
+    },
+    {
+     "story": "L-3",
+     "planted": [
+      {
+       "category": "untestable",
+       "phrase": "The queue is fair.",
+       "found": true
+      },
+      {
+       "category": "ambiguous_term",
+       "phrase": "appropriate priority",
+       "found": true
+      },
+      {
+       "category": "not_gwt",
+       "phrase": "",
+       "found": true
+      }
+     ],
+     "extra_findings": 2
+    },
+    {
+     "story": "L-4",
+     "planted": [
+      {
+       "category": "untestable",
+       "phrase": "I can do all of these things from my account page.",
+       "found": true
+      },
+      {
+       "category": "invest",
+       "phrase": "manage my holds, suspend them while I'm on vacation, change pickup branches, get reading suggestions and pay fines",
+       "found": true
+      }
+     ],
+     "extra_findings": 3
+    }
+   ]
+  }
+ ]
+}

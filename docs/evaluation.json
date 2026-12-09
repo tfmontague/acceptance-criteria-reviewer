@@ -1,0 +1,38 @@
+{
+ "note": "Evaluation results on invented story sets. Single run per version. Rule-based scoring (evaluate.py).",
+ "runs": [
+  {
+   "run": "v1, original 3 sets",
+   "found": 21,
+   "planted": 22,
+   "false_alarms": 6,
+   "clean_stories": 3,
+   "extra_findings": 15
+  },
+  {
+   "run": "v2, original 3 sets",
+   "found": 20,
+   "planted": 22,
+   "false_alarms": 1,
+   "clean_stories": 3,
+   "extra_findings": 12
+  },
+  {
+   "run": "v1, 2 held-out sets",
+   "found": 10,
+   "planted": 10,
+   "false_alarms": 7,
+   "clean_stories": 2,
+   "extra_findings": 10
+  },
+  {
+   "run": "v2, 2 held-out sets",
+   "found": 9,
+   "planted": 10,
+   "false_alarms": 3,
+   "clean_stories": 2,
+   "extra_findings": 6
+  }
+ ],
+ "spot_check": "Human review of the 3 v2 held-out false alarms: the K-2 finding (no criterion for accepting the offer) is a real gap missed when writing the answer key. The key was left unchanged so versions stay comparable."
+}

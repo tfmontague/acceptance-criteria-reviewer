@@ -1,0 +1,349 @@
+{
+ "version": "v2",
+ "holdout": true,
+ "totals": {
+  "planted": 10,
+  "found": 9,
+  "false_alarms": 3,
+  "clean": 2,
+  "extra": 6,
+  "by_cat": {
+   "ambiguous_term": [
+    4,
+    4
+   ],
+   "missing_edge_case": [
+    2,
+    2
+   ],
+   "not_gwt": [
+    1,
+    1
+   ],
+   "untestable": [
+    1,
+    2
+   ],
+   "invest": [
+    1,
+    1
+   ]
+  },
+  "recall": 0.9
+ },
+ "runs": [
+  {
+   "set": "Prescription refill requests",
+   "review": {
+    "stories": [
+     {
+      "story_id": "P-1",
+      "title": "Request a refill",
+      "findings": [
+       {
+        "category": "untestable",
+        "severity": "medium",
+        "phrase": "then I see the expected ready date.",
+        "issue": "\"Expected ready date\" does not say how it is calculated or what value appears, so a tester cannot tell a pass from a fail.",
+        "suggested_rewrite": "then I see a ready date of [X business hours] after the request time, shown as 'Ready by [day, time]'."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "then I'm told the pharmacy will contact my prescriber and the request is sent to the pharmacist queue.",
+        "issue": "The no-refills-left path does not say whether the request is still created when the prescriber must re-authorize, or what the patient sees if the prescriber cannot be reached.",
+        "suggested_rewrite": "Add: Given my prescription has no refills left, when I request a refill, then a renewal request is created with status 'Awaiting prescriber' and I see a confirmation that the pharmacy will contact my prescriber, with no ready date shown."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "low",
+        "phrase": "when I request it again, then I see the existing request instead of a new one.",
+        "issue": "The duplicate-request case does not say what happens after the existing request is already ready or picked up, which is a likely defect source.",
+        "suggested_rewrite": "Add: Given my earlier request for this refill is already ready or picked up, when I request it again, then a new request is created."
+       }
+      ]
+     },
+     {
+      "story_id": "P-2",
+      "title": "Ready notification",
+      "findings": [
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "Patients are notified promptly when the refill is ready.",
+        "issue": "\"Promptly\" is not measurable, so no tester can verify it.",
+        "suggested_rewrite": "Given the pharmacist marks a refill ready, when the status is saved, then the patient receives a text within 5 minutes."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given the refill is ready, when the pharmacist marks it ready, then a text is sent.",
+        "issue": "The criteria do not cover a patient who has opted out of texts or has no valid mobile number, or a failed text delivery.",
+        "suggested_rewrite": "Add: Given the patient has opted out of texts, when the pharmacist marks the refill ready, then no text is sent and the patient is notified by [channel]. Add: Given the text fails to deliver, when the system detects the failure, then the pharmacy staff sees a failed-notification flag."
+       },
+       {
+        "category": "not_gwt",
+        "severity": "low",
+        "phrase": "Patients are notified promptly when the refill is ready.",
+        "issue": "This criterion is not written as Given/When/Then.",
+        "suggested_rewrite": "Given the refill is ready, when the pharmacist marks it ready, then the patient is notified within 5 minutes (see text criterion)."
+       }
+      ]
+     },
+     {
+      "story_id": "P-3",
+      "title": "Pharmacist queue",
+      "findings": [
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "The queue is sorted sensibly.",
+        "issue": "\"Sensibly\" gives no sort order, so a tester cannot tell whether the queue passes.",
+        "suggested_rewrite": "Given refill requests are in the queue, when the pharmacist opens it, then requests are sorted by request time, oldest first."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "high",
+        "phrase": "The queue performs well with many requests.",
+        "issue": "\"Performs well\" and \"many\" have no measurable threshold.",
+        "suggested_rewrite": "Given 1,000 open requests are in the queue, when the pharmacist opens it, then the first page loads within 2 seconds."
+       },
+       {
+        "category": "not_gwt",
+        "severity": "medium",
+        "phrase": "The queue is sorted sensibly.",
+        "issue": "Neither acceptance criterion is written as Given/When/Then.",
+        "suggested_rewrite": "Rewrite both criteria in Given/When/Then form, using the sort order and load-time examples above."
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "",
+        "issue": "The story does not say what the pharmacist sees when the queue is empty or how a request is removed once it is filled or cancelled.",
+        "suggested_rewrite": "Add: Given the queue has no open requests, when the pharmacist opens it, then they see 'No open refill requests'. Add: Given a request is marked ready or cancelled, when the pharmacist saves that status, then it leaves the open queue."
+       },
+       {
+        "category": "invest",
+        "severity": "low",
+        "phrase": "",
+        "issue": "The story depends on the refill request and ready status flows in P-1 and P-2 and states no concrete pharmacist goal beyond efficiency.",
+        "suggested_rewrite": "Note the dependency on P-1 and P-2 in the story, and state the outcome, such as 'so that I can fill requests in request-time order without missing any.'"
+       }
+      ]
+     }
+    ],
+    "_usage": {
+     "input_tokens": 1667,
+     "output_tokens": 1654,
+     "stop_reason": "tool_use"
+    }
+   },
+   "detail": [
+    {
+     "story": "P-1",
+     "clean": true,
+     "false_alarms": [
+      {
+       "category": "untestable",
+       "severity": "medium",
+       "phrase": "then I see the expected ready date.",
+       "issue": "\"Expected ready date\" does not say how it is calculated or what value appears, so a tester cannot tell a pass from a fail.",
+       "suggested_rewrite": "then I see a ready date of [X business hours] after the request time, shown as 'Ready by [day, time]'."
+      },
+      {
+       "category": "missing_edge_case",
+       "severity": "medium",
+       "phrase": "then I'm told the pharmacy will contact my prescriber and the request is sent to the pharmacist queue.",
+       "issue": "The no-refills-left path does not say whether the request is still created when the prescriber must re-authorize, or what the patient sees if the prescriber cannot be reached.",
+       "suggested_rewrite": "Add: Given my prescription has no refills left, when I request a refill, then a renewal request is created with status 'Awaiting prescriber' and I see a confirmation that the pharmacy will contact my prescriber, with no ready date shown."
+      }
+     ],
+     "low_findings": 1
+    },
+    {
+     "story": "P-2",
+     "planted": [
+      {
+       "category": "ambiguous_term",
+       "phrase": "promptly",
+       "found": true
+      },
+      {
+       "category": "missing_edge_case",
+       "phrase": "patient has no mobile number / text fails",
+       "found": true
+      }
+     ],
+     "extra_findings": 1
+    },
+    {
+     "story": "P-3",
+     "planted": [
+      {
+       "category": "ambiguous_term",
+       "phrase": "sorted sensibly",
+       "found": true
+      },
+      {
+       "category": "ambiguous_term",
+       "phrase": "performs well with many requests",
+       "found": true
+      },
+      {
+       "category": "not_gwt",
+       "phrase": "",
+       "found": true
+      }
+     ],
+     "extra_findings": 2
+    }
+   ]
+  },
+  {
+   "set": "Employee parking permits",
+   "review": {
+    "stories": [
+     {
+      "story_id": "K-1",
+      "title": "Renew a permit",
+      "findings": [
+       {
+        "category": "not_gwt",
+        "severity": "medium",
+        "phrase": "The renewal process should be simple.",
+        "issue": "This criterion is not written as Given/When/Then and states no observable outcome.",
+        "suggested_rewrite": "Given my permit expires within 30 days, when I open the renewal page, then I can complete renewal and payment in no more than 3 steps without visiting the office."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "medium",
+        "phrase": "The renewal process should be simple.",
+        "issue": "\"Simple\" cannot be verified by a tester.",
+        "suggested_rewrite": "Replace with a measurable step count or task-completion target, e.g., \"renewal completes in 3 screens or fewer.\""
+       },
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given my permit expires within 30 days, when I renew and pay, then my permit end date moves forward by one year.",
+        "issue": "No criteria cover renewal outside the 30-day window (already expired, or more than 30 days out) or a failed payment.",
+        "suggested_rewrite": "Add: Given my permit expired more than 30 days ago, when I try to renew, then I'm told I must apply for a new permit. Add: Given my payment fails, when I submit renewal, then my permit end date does not change and I see a payment error."
+       }
+      ]
+     },
+     {
+      "story_id": "K-2",
+      "title": "Waitlist",
+      "findings": [
+       {
+        "category": "missing_edge_case",
+        "severity": "medium",
+        "phrase": "Given a space opens and I'm first, when I don't accept within 3 business days, then the offer passes to the next person and I'm moved to the end of the list.",
+        "issue": "Missing cases for accepting the offer, and for what happens when the waitlist is empty or I leave the list.",
+        "suggested_rewrite": "Add: Given a space opens and I'm first, when I accept within 3 business days, then I'm assigned the space and removed from the waitlist. Add: Given I'm on the waitlist, when I withdraw, then I'm removed and my position is not held."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "low",
+        "phrase": "the garage closest to my unit",
+        "issue": "It is unclear how 'closest' is determined or what happens if the closest garage has no waitlist.",
+        "suggested_rewrite": "Given I belong to unit X, when I join the waitlist, then I'm added to the waitlist for the garage assigned to unit X in the parking map."
+       }
+      ]
+     },
+     {
+      "story_id": "K-3",
+      "title": "Parking program",
+      "findings": [
+       {
+        "category": "invest",
+        "severity": "high",
+        "phrase": "As facilities, we want to run the whole parking program online, including permits, waitlists, citations, visitor passes and reports, so that it's efficient.",
+        "issue": "This is an epic covering many features that cannot be delivered in one sprint and has no specific user value stated.",
+        "suggested_rewrite": "Split into separate stories per capability (e.g., online permit renewal, waitlist, citations, visitor passes, reports), each with its own user and benefit."
+       },
+       {
+        "category": "not_gwt",
+        "severity": "medium",
+        "phrase": "Everything works online.",
+        "issue": "Criterion is not Given/When/Then and does not define what 'everything' includes.",
+        "suggested_rewrite": "Given a facilities user, when they open the parking program, then they can complete permits, waitlist, citations, visitor passes and reports without paper forms."
+       },
+       {
+        "category": "untestable",
+        "severity": "high",
+        "phrase": "Reports are accurate.",
+        "issue": "'Accurate' has no defined pass/fail standard or data source to compare against.",
+        "suggested_rewrite": "Given 100 permits issued in a month, when I run the monthly permit report, then the report total matches the permit system count for that month."
+       },
+       {
+        "category": "ambiguous_term",
+        "severity": "medium",
+        "phrase": "so that it's efficient",
+        "issue": "'Efficient' is an unmeasured benefit that cannot guide acceptance.",
+        "suggested_rewrite": "State a measurable goal, e.g., 'so that permit processing time drops from 5 days to under 1 day.'"
+       }
+      ]
+     }
+    ],
+    "_usage": {
+     "input_tokens": 1668,
+     "output_tokens": 1373,
+     "stop_reason": "tool_use"
+    }
+   },
+   "detail": [
+    {
+     "story": "K-1",
+     "planted": [
+      {
+       "category": "ambiguous_term",
+       "phrase": "simple",
+       "found": true
+      },
+      {
+       "category": "missing_edge_case",
+       "phrase": "payment fails or permit already expired",
+       "found": true
+      }
+     ],
+     "extra_findings": 1
+    },
+    {
+     "story": "K-2",
+     "clean": true,
+     "false_alarms": [
+      {
+       "category": "missing_edge_case",
+       "severity": "medium",
+       "phrase": "Given a space opens and I'm first, when I don't accept within 3 business days, then the offer passes to the next person and I'm moved to the end of the list.",
+       "issue": "Missing cases for accepting the offer, and for what happens when the waitlist is empty or I leave the list.",
+       "suggested_rewrite": "Add: Given a space opens and I'm first, when I accept within 3 business days, then I'm assigned the space and removed from the waitlist. Add: Given I'm on the waitlist, when I withdraw, then I'm removed and my position is not held."
+      }
+     ],
+     "low_findings": 1
+    },
+    {
+     "story": "K-3",
+     "planted": [
+      {
+       "category": "untestable",
+       "phrase": "Everything works online.",
+       "found": false
+      },
+      {
+       "category": "untestable",
+       "phrase": "Reports are accurate.",
+       "found": true
+      },
+      {
+       "category": "invest",
+       "phrase": "run the whole parking program online, including permits, waitlists, citations, visitor passes and reports",
+       "found": true
+      }
+     ],
+     "extra_findings": 2
+    }
+   ]
+  }
+ ]
+}
