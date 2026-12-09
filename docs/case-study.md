@@ -8,7 +8,7 @@
 | **Timeline** | December 2026, about half a day |
 | **AI technique** | LLM evaluation against a quality rubric, with human decisions |
 | **Tools** | Claude Haiku 5.5 (reviewer), Python, Streamlit |
-| **Links** | [Demo](https://acceptance-criteria-reviewer.streamlit.app/) · [PRD](prd.md) · [Code](https://github.com/tfmontague/acceptance-criteria-reviewer) |
+| **Links** | [Try it](https://portfolio.lean6.org/projects/acceptance-criteria-reviewer-demo.html) · [Live app](https://acceptance-criteria-reviewer.streamlit.app/) · [PRD](prd.md) · [Code](https://github.com/tfmontague/acceptance-criteria-reviewer) · [Full case study](https://github.com/tfmontague/acceptance-criteria-reviewer/blob/main/docs/case-study.md) |
 
 > Independent portfolio project built with synthetic data. Not affiliated with or endorsed by any employer or client.
 
@@ -17,6 +17,15 @@
 - **Problem:** criteria like "the dashboard loads fast" pass refinement because everyone reads their own meaning into them, and engineers find the gap mid-sprint.
 - **Solution:** a reviewer, not a generator. It checks human-written stories against a five-part rubric, quotes the phrase at fault and suggests a rewrite; the author accepts or rejects each one.
 - **Result (evaluation on invented story sets, 3 runs each):** v1 caught nearly every planted flaw but averaged about 6 false alarms on well-written stories. v2 cut false alarms by about two thirds (held-out: 6.7 → 3.3 per run) for about one more missed flaw.
+
+## Roadmap highlights
+
+- **Discover & Define:** Vague criteria like "loads fast" pass refinement and surface mid-sprint. Authors want their stories checked, not written for them.
+- **Decide:** A reviewer with human decisions beat a word list, which misses context, and a story generator, which removes the author's thinking.
+- **Develop:** A five-part rubric returns each finding with the exact phrase, a severity and a suggested rewrite; the author accepts or rejects each one and the score updates.
+- **Launch:** A four-sprint pilot on two scrum teams, gated on an accept rate above 50% and fewer mid-sprint clarifications.
+- **Measure:** Over 3 runs, v2 averaged 1.7 false alarms on well-written stories against 5.7 for v1, while still catching most planted flaws (evaluation).
+- **Iterate:** v1's nitpicking was the real product risk, so v2 defined severity by consequence; repeat runs showed the gain was real but smaller than the first run suggested.
 
 ## Discover & Define
 
