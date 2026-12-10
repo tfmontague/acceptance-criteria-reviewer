@@ -20,6 +20,8 @@ LIVE_CAP = 5
 HERE = Path(__file__).parent
 SEV_ICON = {"high": "🔴", "medium": "🟠", "low": "🟢"}
 
+from site_header import site_header  # noqa: E402
+
 st.set_page_config(page_title="Acceptance Criteria Reviewer", page_icon=str(Path(__file__).parent / "static" / "favicon.png"), layout="wide")
 
 
@@ -135,6 +137,7 @@ def show_review(name, stories, rv, key, raw_text=None):
 
 
 # ---------- layout ----------
+site_header()
 st.caption(DISCLAIMER)
 st.title("Acceptance Criteria Reviewer")
 st.write("You write the user stories and acceptance criteria. The reviewer checks them for ambiguous words, "
