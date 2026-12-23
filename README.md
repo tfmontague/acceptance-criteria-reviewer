@@ -7,7 +7,7 @@ A reviewer, not a generator: you write the user stories and acceptance criteria,
 | | |
 | --- | --- |
 | **AI technique** | LLM evaluation against a quality rubric, with human decisions |
-| **Demo** | Instant demo on the [portfolio](https://portfolio.lean6.org/projects.html) · Streamlit app (demo + capped live mode) |
+| **Demo** | [Live app](https://portfolio.lean6.org/app/acceptance-criteria-reviewer/) on the portfolio (saved results, never sleeps) · [Streamlit app](https://acceptance-criteria-reviewer.streamlit.app/) to review your own stories (capped live mode) |
 | **Case study** | [docs/case-study.md](docs/case-study.md) |
 | **PRD** | [docs/prd.md](docs/prd.md) |
 

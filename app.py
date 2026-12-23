@@ -144,7 +144,7 @@ st.write("You write the user stories and acceptance criteria. The reviewer check
          "untestable criteria, missing edge cases, Given/When/Then structure and INVEST problems, and suggests "
          "a fix for each. You decide what to accept.")
 
-mode = st.radio("Mode", ["Demo: example story sets", "Live: review your own stories"],
+mode = st.radio("Mode", ["Demo: example story sets", "Live: review your own stories"], index=1,
                 horizontal=True, label_visibility="collapsed")
 
 if mode.startswith("Demo"):

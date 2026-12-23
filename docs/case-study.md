@@ -8,7 +8,7 @@
 | **Timeline** | December 2026, about half a day |
 | **AI technique** | LLM evaluation against a quality rubric, with human decisions |
 | **Tools** | Claude Haiku 5.5 (reviewer), Python, Streamlit |
-| **Links** | [Try it](https://portfolio.lean6.org/projects/acceptance-criteria-reviewer-demo.html) · [Live app](https://acceptance-criteria-reviewer.streamlit.app/) · [PRD](prd.md) · [Code](https://github.com/tfmontague/acceptance-criteria-reviewer) · [Full case study](https://github.com/tfmontague/acceptance-criteria-reviewer/blob/main/docs/case-study.md) |
+| **Links** | [Live app](https://portfolio.lean6.org/app/acceptance-criteria-reviewer/) · [PRD](prd.md) · [Code](https://github.com/tfmontague/acceptance-criteria-reviewer) · [Full case study](https://github.com/tfmontague/acceptance-criteria-reviewer/blob/main/docs/case-study.md) |
 
 > Independent portfolio project built with synthetic data. Not affiliated with or endorsed by any employer or client.
 
